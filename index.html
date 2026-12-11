@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7fb">
+    <title>ClassPoint — publish your HTML</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #172033;
+        background: #f6f7fb;
+        font-synthesis: none;
+      }
+
+      * { box-sizing: border-box; }
+      body { margin: 0; min-width: 320px; }
+      button, input { font: inherit; }
+      .shell { max-width: 1120px; margin: 0 auto; padding: 28px 32px 60px; }
+      header { display: flex; align-items: center; justify-content: space-between; }
+      .brand { display: flex; gap: 11px; align-items: center; font-size: 19px; font-weight: 750; letter-spacing: -0.5px; }
+      .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 12px; color: white; background: #6157e8; font-size: 17px; }
+      .help { color: #69738a; font-size: 13px; text-decoration: none; }
+      main { padding-top: 76px; }
+      .intro { max-width: 620px; margin: 0 auto 43px; text-align: center; }
+      .eyebrow { color: #6157e8; font-size: 12px; font-weight: 750; letter-spacing: 1.4px; text-transform: uppercase; }
+      h1 { margin: 12px 0 12px; font-size: clamp(36px, 5vw, 52px); letter-spacing: -2.7px; line-height: 1.08; }
+      .intro p { margin: 0; color: #687289; font-size: 17px; line-height: 1.6; }
+      .workspace { display: grid; grid-template-columns: minmax(330px, 0.88fr) minmax(400px, 1.12fr); gap: 22px; align-items: stretch; }
+      .card { border: 1px solid #e8eaf1; border-radius: 18px; background: white; box-shadow: 0 10px 35px rgb(34 42 73 / 4%); }
+      .upload-card { padding: 27px; }
+      .section-title { margin: 0; font-size: 16px; font-weight: 700; }
+      .section-subtitle { margin: 7px 0 20px; color: #7a849a; font-size: 13px; line-height: 1.5; }
+      .dropzone { display: flex; min-height: 234px; padding: 22px; align-items: center; justify-content: center; flex-direction: column; border: 1.5px dashed #cbd0df; border-radius: 13px; background: #fafaff; text-align: center; transition: border-color .2s, background .2s; }
+      .dropzone.over { border-color: #6157e8; background: #f3f2ff; }
+      .upload-icon { display: grid; width: 48px; height: 48px; margin-bottom: 15px; place-items: center; border-radius: 15px; color: #6157e8; background: #eeedff; font-size: 22px; }
+      .drop-title { margin: 0; font-size: 14px; font-weight: 680; }
+      .drop-copy { margin: 7px 0 15px; color: #8a93a6; font-size: 12px; }
+      .choose-button, .publish-button { border: 0; border-radius: 9px; color: white; background: #6157e8; cursor: pointer; font-weight: 650; transition: background .2s, transform .2s; }
+      .choose-button { padding: 10px 15px; font-size: 12px; }
+      .choose-button:hover, .publish-button:hover:not(:disabled) { background: #4c42d3; transform: translateY(-1px); }
+      .file-input { display: none; }
+      .file-info { display: none; width: 100%; margin-top: 15px; padding: 10px 12px; gap: 9px; align-items: center; border: 1px solid #ececf4; border-radius: 9px; background: white; text-align: left; }
+      .file-info.visible { display: flex; }
+      .file-icon { color: #6157e8; }
+      .file-name { overflow: hidden; color: #424b61; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+      .steps { display: flex; margin-top: 22px; gap: 12px; align-items: flex-start; color: #7a849a; font-size: 12px; line-height: 1.55; }
+      .check { display: grid; width: 20px; height: 20px; flex: 0 0 20px; place-items: center; border-radius: 50%; color: #6157e8; background: #eeedff; font-size: 11px; font-weight: 750; }
+      .publish-button { width: 100%; margin-top: 22px; padding: 13px 15px; font-size: 13px; }
+      .publish-button:disabled { background: #c5c6d3; cursor: not-allowed; }
+      .preview-card { overflow: hidden; display: flex; min-height: 500px; flex-direction: column; }
+      .preview-header { display: flex; min-height: 61px; padding: 0 19px; justify-content: space-between; align-items: center; border-bottom: 1px solid #eceef3; }
+      .preview-label { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 680; }
+      .live-dot { width: 7px; height: 7px; border-radius: 50%; background: #c2c7d4; }
+      .live-dot.active { background: #31b982; box-shadow: 0 0 0 3px #e6f8f1; }
+      .preview-actions { display: flex; gap: 9px; align-items: center; }
+      .copy-link { display: none; padding: 7px 10px; border: 1px solid #e5e7ee; border-radius: 7px; color: #59637a; background: white; cursor: pointer; font-size: 11px; font-weight: 650; }
+      .copy-link.visible { display: block; }
+      .preview-content { display: grid; flex: 1; min-height: 0; place-items: center; background: #f7f8fb; }
+      .empty-preview { max-width: 250px; padding: 25px; color: #8d96a8; text-align: center; }
+      .empty-preview .screen-icon { margin-bottom: 13px; color: #b6bdcc; font-size: 31px; }
+      .empty-preview strong { display: block; color: #687289; font-size: 13px; font-weight: 650; }
+      .empty-preview p { margin: 7px 0 0; font-size: 12px; line-height: 1.5; }
+      iframe { display: none; width: 100%; height: 100%; min-height: 436px; border: 0; background: white; }
+      iframe.visible { display: block; }
+      .status { min-height: 18px; margin-top: 11px; color: #69738a; font-size: 12px; text-align: center; }
+      .status.error { color: #c24148; }
+      .footer-note { margin: 23px 0 0; color: #98a0b0; font-size: 11px; text-align: center; }
+      @media (max-width: 800px) {
+        .shell { padding: 20px 20px 40px; }
+        main { padding-top: 55px; }
+        .workspace { grid-template-columns: 1fr; }
+        .preview-card { min-height: 380px; }
+        iframe { min-height: 318px; }
+      }
+      @media (max-width: 480px) {
+        .shell { padding: 17px 14px 32px; }
+        .help { font-size: 12px; }
+        main { padding-top: 44px; }
+        .intro { margin-bottom: 29px; }
+        .intro p { font-size: 15px; }
+        .upload-card { padding: 20px; }
+        .dropzone { min-height: 210px; }
+        .preview-card { min-height: 330px; }
+        iframe { min-height: 268px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand"><span class="brand-mark">C</span> ClassPoint</div>
+        <a class="help" href="https://developer.mozilla.org/en-US/docs/Web/HTML" target="_blank" rel="noreferrer">Need an HTML file? ↗</a>
+      </header>
+      <main>
+        <section class="intro">
+          <div class="eyebrow">Your page, online</div>
+          <h1>Already have a website?<br>Just upload it.</h1>
+          <p>Drop in your HTML file and get a link you can share with anyone. No setup, no code, no hassle.</p>
+        </section>
+        <section class="workspace" aria-label="Upload and preview your website">
+          <div class="card upload-card">
+            <h2 class="section-title">Upload your HTML</h2>
+            <p class="section-subtitle">Choose the page you want to put online.</p>
+            <div class="dropzone" id="dropzone">
+              <span class="upload-icon" aria-hidden="true">↑</span>
+              <p class="drop-title">Drag your file here</p>
+              <p class="drop-copy">or browse from your computer · HTML up to 2 MB</p>
+              <button class="choose-button" id="choose" type="button">Choose HTML file</button>
+              <input class="file-input" id="file" type="file" accept=".html,.htm,text/html">
+              <div class="file-info" id="fileInfo"><span class="file-icon">▤</span><span class="file-name" id="fileName"></span></div>
+            </div>
+            <div class="steps"><span class="check">1</span><span>Your page is published as-is. Images, stylesheets, and other files linked from your HTML must already be hosted online.</span></div>
+            <button class="publish-button" id="publish" type="button" disabled>Publish website</button>
+            <div class="status" id="status" role="status" aria-live="polite"></div>
+          </div>
+          <div class="card preview-card">
+            <div class="preview-header">
+              <div class="preview-label"><span class="live-dot" id="liveDot"></span><span id="previewTitle">Live preview</span></div>
+              <div class="preview-actions"><button class="copy-link" id="copyLink" type="button">Copy link</button></div>
+            </div>
+            <div class="preview-content">
+              <div class="empty-preview" id="emptyPreview">
+                <div class="screen-icon" aria-hidden="true">▱</div>
+                <strong>Your page will appear here</strong>
+                <p>Once you upload and publish, preview it right here.</p>
+              </div>
+              <iframe id="preview" title="Published website preview" sandbox="allow-scripts allow-forms allow-popups allow-modals allow-downloads"></iframe>
+            </div>
+          </div>
+        </section>
+        <p class="footer-note">By publishing, you confirm you have the right to share this content.</p>
+      </main>
+    </div>
+    <script>
+      const fileInput = document.getElementById("file");
+      const dropzone = document.getElementById("dropzone");
+      const publishButton = document.getElementById("publish");
+      const status = document.getElementById("status");
+      let selectedFile = null;
+      let publishedUrl = null;
+
+      function setStatus(message, isError = false) {
+        status.textContent = message;
+        status.classList.toggle("error", isError);
+      }
+
+      function chooseFile(file) {
+        if (!file) return;
+        if (!/\.html?$/i.test(file.name) && file.type !== "text/html") {
+          selectedFile = null;
+          publishButton.disabled = true;
+          document.getElementById("fileInfo").classList.remove("visible");
+          setStatus("Please choose an .html or .htm file.", true);
+          return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+          selectedFile = null;
+          publishButton.disabled = true;
+          document.getElementById("fileInfo").classList.remove("visible");
+          setStatus("This file is over the 2 MB limit.", true);
+          return;
+        }
+        selectedFile = file;
+        publishedUrl = null;
+        publishButton.disabled = false;
+        publishButton.textContent = "Publish website";
+        document.getElementById("fileName").textContent = file.name;
+        document.getElementById("fileInfo").classList.add("visible");
+        document.getElementById("copyLink").classList.remove("visible");
+        setStatus("Ready to publish.");
+      }
+
+      document.getElementById("choose").addEventListener("click", () => fileInput.click());
+      fileInput.addEventListener("change", (event) => chooseFile(event.target.files[0]));
+      for (const eventName of ["dragenter", "dragover"]) {
+        dropzone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          dropzone.classList.add("over");
+        });
+      }
+      for (const eventName of ["dragleave", "drop"]) {
+        dropzone.addEventListener(eventName, (event) => {
+          event.preventDefault();
+          dropzone.classList.remove("over");
+        });
+      }
+      dropzone.addEventListener("drop", (event) => chooseFile(event.dataTransfer.files[0]));
+
+      publishButton.addEventListener("click", async () => {
+        if (!selectedFile) return;
+        publishButton.disabled = true;
+        publishButton.textContent = "Publishing…";
+        setStatus("Uploading your page…");
+        try {
+          const html = await selectedFile.text();
+          const response = await fetch("/api/sites", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ html }),
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error || "Could not publish this file.");
+          publishedUrl = new URL(result.url, window.location.href).href;
+          const preview = document.getElementById("preview");
+          preview.src = publishedUrl;
+          preview.classList.add("visible");
+          document.getElementById("emptyPreview").hidden = true;
+          document.getElementById("liveDot").classList.add("active");
+          document.getElementById("previewTitle").textContent = "Your website is live";
+          document.getElementById("copyLink").classList.add("visible");
+          publishButton.textContent = "Published";
+          setStatus(`Your website is live: ${publishedUrl}`);
+        } catch (error) {
+          setStatus(error.message || "Could not publish this file.", true);
+          publishButton.disabled = false;
+          publishButton.textContent = "Publish website";
+        }
+      });
+
+      document.getElementById("copyLink").addEventListener("click", async () => {
+        if (!publishedUrl) return;
+        try {
+          await navigator.clipboard.writeText(publishedUrl);
+          setStatus("Link copied to clipboard.");
+        } catch {
+          setStatus(publishedUrl);
+        }
+      });
+    </script>
+  </body>
+</html>
